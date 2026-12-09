@@ -85,7 +85,7 @@
 
 - **Android：** 不确定的话，选 **Universal**，所有手机都能安装。**ARMv8** 适用于大多数现代手机，体积更小。
 - **Windows：** **Setup** 是普通安装程序；**Portable** 无需安装，可在任意文件夹运行。
-- **Linux：** **AppImage** 是 Linux 桌面（有图形界面）应用的单文件版本，无需安装，放在哪里就在哪里运行（下面的命令则安装同一个应用）：先赋予执行权限（`chmod +x`，或“属性”→“允许执行”），然后打开。它会自动加入应用菜单、自动更新，数据保存在 `~/.local/share/arman-vpn`。缺少 FUSE 的环境（某些容器和精简系统）请用 `--appimage-extract-and-run` 启动；**DEB** 用于 Debian、Ubuntu、Mint 及其衍生版（`sudo apt install ./Arman-VPN-Linux-amd64.deb`），**RPM** 用于 Fedora、openSUSE、RHEL 及其衍生版（`sudo dnf install ./Arman-VPN-Linux-x86_64.rpm`）：同一个应用以软件包形式安装，自带所需依赖和菜单项；应用会提示每个新版本的软件包，用同样的方式覆盖安装即可；**Core** 用于服务器（无图形界面，带网页面板）。
+- **Linux：** 桌面用应用；服务器用 **Core**（不用于桌面），通过网页面板管理。
 
 ## 💻 在 Linux 和 macOS 上安装与更新
 

@@ -51,6 +51,28 @@ void main() {
     }
   });
 
+  test('a version just installed looks for the next one at once', () {
+    final now = DateTime(2026, 12, 10, 12);
+    final hourAgo = now.subtract(const Duration(hours: 1));
+    // Never looked, or a day ago: due.
+    expect(Updates.checkDue(null, '', now, version: '1.0.24'), isTrue);
+    expect(
+      Updates.checkDue(
+        now.subtract(Updates.every),
+        '1.0.24',
+        now,
+        version: '1.0.24',
+      ),
+      isTrue,
+    );
+    // This version looked an hour ago: not yet.
+    expect(Updates.checkDue(hourAgo, '1.0.24', now, version: '1.0.24'), isFalse);
+    // The version this update replaced looked an hour ago (or one from
+    // before the version was kept): due.
+    expect(Updates.checkDue(hourAgo, '1.0.23', now, version: '1.0.24'), isTrue);
+    expect(Updates.checkDue(hourAgo, '', now, version: '1.0.24'), isTrue);
+  });
+
   test('a phone downloads the APK for its processor', () {
     expect(
       apkUrl(page, 'arm64-v8a'),

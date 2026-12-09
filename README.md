@@ -91,7 +91,7 @@ For **Android, Windows, macOS, and Linux**; completely free, with no ads.
 
 - **Android:** if you are not sure, take **Universal**; it installs on every phone. **ARMv8** is for most of today's phones and is smaller.
 - **Windows:** **Setup** is a normal installer; **Portable** needs no install and runs from any folder.
-- **Linux:** **AppImage** the app for a Linux desktop (with a graphical environment) as one file that runs where you put it, without installing (the command below installs the same app instead): make it executable (`chmod +x`, or Properties → Allow executing) and open it. It adds itself to the applications menu, updates itself, and keeps its data in `~/.local/share/arman-vpn`. Where FUSE is missing (some containers and minimal systems), start it with `--appimage-extract-and-run`; **DEB** for Debian, Ubuntu, Mint, and their relatives (`sudo apt install ./Arman-VPN-Linux-amd64.deb`) and **RPM** for Fedora, openSUSE, RHEL, and theirs (`sudo dnf install ./Arman-VPN-Linux-x86_64.rpm`): the same app installed as a package, with what it needs and its menu entry; the app offers each new version's package, which you install the same way over it; **Core** for a server (without a graphical environment, with a web panel).
+- **Linux:** the app for a desktop; **Core** (not for a desktop) for a server, managed from a web panel.
 - **A server, in Docker:** the core image from the same release tag. See [Docker](#docker).
 
 ## 💻 Install and update on Linux and macOS
