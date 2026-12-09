@@ -33,7 +33,9 @@ work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 nfpm="${NFPM:-}"
 if [ -z "$nfpm" ]; then
-  GOBIN="$work/bin" go install github.com/goreleaser/nfpm/v2/cmd/nfpm@v2.49.0
+  # nfpm may need a newer Go than the core's (CI sets GOTOOLCHAIN=local):
+  # its own is fetched for this tool alone.
+  GOBIN="$work/bin" GOTOOLCHAIN=auto go install github.com/goreleaser/nfpm/v2/cmd/nfpm@v2.49.0
   nfpm="$work/bin/nfpm"
 fi
 
