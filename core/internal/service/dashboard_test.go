@@ -273,6 +273,42 @@ func TestDashboardSettingsValidateAndApply(t *testing.T) {
 	}
 }
 
+// Settings reads never serve the proxy passwords, and saving the masked
+// config back keeps the stored ones (blank means unchanged, as with the
+// dashboard password hash).
+func TestSettingsPasswordsMaskedAndKeptOnSave(t *testing.T) {
+	d := newTestDaemon(t)
+	c := newDashboardClient(t, d)
+
+	settings := decodeBody[settingsView](t, c.do(http.MethodGet, "/api/settings", nil))
+	cfg := settings.Config
+	cfg.Proxy.Username, cfg.Proxy.Password = "user", "proxy-secret"
+	cfg.Network.UpstreamProxy = "127.0.0.1:2080"
+	cfg.Network.UpstreamProxyUsername, cfg.Network.UpstreamProxyPassword = "up", "up-secret"
+	if rec := c.do(http.MethodPut, "/api/settings", map[string]any{"config": cfg}); rec.Code != http.StatusOK {
+		t.Fatalf("setting the passwords: %d %s", rec.Code, rec.Body)
+	}
+
+	view := decodeBody[settingsView](t, c.do(http.MethodGet, "/api/settings", nil))
+	if view.Config.Proxy.Password != "" || view.Config.Network.UpstreamProxyPassword != "" {
+		t.Fatal("the settings API must not reveal the proxy passwords")
+	}
+
+	// Saving an unrelated change with the masked (blank) passwords keeps them.
+	next := view.Config
+	next.Accounts.SwitchThresholdPercent = 81
+	if rec := c.do(http.MethodPut, "/api/settings", map[string]any{"config": next}); rec.Code != http.StatusOK {
+		t.Fatalf("saving with masked passwords: %d %s", rec.Code, rec.Body)
+	}
+	saved, _, err := config.Load(d.paths.Config)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if saved.Proxy.Password != "proxy-secret" || saved.Network.UpstreamProxyPassword != "up-secret" {
+		t.Fatalf("the stored passwords were lost: %q / %q", saved.Proxy.Password, saved.Network.UpstreamProxyPassword)
+	}
+}
+
 // A reset saves the connection's defaults and keeps the location.
 func TestDashboardSettingsReset(t *testing.T) {
 	d := newTestDaemon(t)

@@ -1145,11 +1145,23 @@ func (d *Daemon) updateSettings(next config.Config, newPassword *string) (settin
 	default:
 		return settingsChange{}, errors.New("set a password for the dashboard username")
 	}
+	// Settings reads mask the proxy passwords (never served), so a blank
+	// password under the unchanged username means "keep the stored one".
+	// A blank password under a new username falls through to Validate's
+	// pairing check, which asks for the new password to be set.
+	if next.Proxy.Password == "" && next.Proxy.Username != "" &&
+		next.Proxy.Username == prev.Proxy.Username {
+		next.Proxy.Password = prev.Proxy.Password
+	}
 	if !d.privateDashboard && dashboardExposedWithoutLogin(next) {
 		return settingsChange{}, errors.New("set a dashboard username and password before opening the dashboard to other devices")
 	}
 	next.Tun.Programs = config.CleanTunPrograms(next.Tun.Programs)
 	next.Network = config.SettleUpstreamProxy(prev.Network, next.Network)
+	if next.Network.UpstreamProxyPassword == "" && next.Network.UpstreamProxyUsername != "" &&
+		next.Network.UpstreamProxyUsername == prev.Network.UpstreamProxyUsername {
+		next.Network.UpstreamProxyPassword = prev.Network.UpstreamProxyPassword
+	}
 	// Another region: its preset rules replace the old region's in the
 	// Direct list; the user's own rules stay.
 	if next.Routing.Region != prev.Routing.Region {
@@ -1193,6 +1205,9 @@ func (d *Daemon) updateSettings(next config.Config, newPassword *string) (settin
 	change := settingsChange{
 		restartEngine:    next.Proxy != prev.Proxy || next.Network != prev.Network,
 		restartDashboard: !d.privateDashboard && next.Dashboard.Listen != prev.Dashboard.Listen,
+	}
+	if next.Proxy.Username == "" && !hostIsLoopbackListen(next.Proxy.Listen) {
+		logx.Warn("settings: the proxy listens on %s with no login: anyone who can reach it can use it", next.Proxy.Listen)
 	}
 	logx.Info("settings saved restart_proxy=%v restart_dashboard=%v", change.restartEngine, change.restartDashboard)
 	if summary := settingsSummary(next); summary != settingsSummary(prev) {

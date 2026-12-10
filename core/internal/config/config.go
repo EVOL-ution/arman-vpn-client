@@ -902,6 +902,11 @@ func (c Config) Validate() error {
 	if err := ValidateRelay(c.Network.APIRelay); err != nil {
 		return fmt.Errorf("network.api_relay: %w", err)
 	}
+	if ep := strings.TrimSpace(c.Network.GuardianEndpoint); ep != "" {
+		if err := ValidateRelay(ep); err != nil {
+			return fmt.Errorf("network.guardian_endpoint: %w", err)
+		}
+	}
 	switch c.Network.APIRelayECH {
 	case "", RelayECHOff, RelayECHOn, RelayECHRequire:
 	default:

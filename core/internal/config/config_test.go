@@ -701,6 +701,24 @@ func TestResetConnection(t *testing.T) {
 	}
 }
 
+// The Guardian endpoint carries the account's bearer token, so it is
+// held to the same https rule as an API relay.
+func TestGuardianEndpointMustBeHTTPS(t *testing.T) {
+	cfg := Default()
+	cfg.Network.GuardianEndpoint = "http://vpn.example"
+	if err := cfg.Validate(); err == nil || !strings.Contains(err.Error(), "guardian_endpoint") {
+		t.Fatalf("an http guardian endpoint must be refused, got %v", err)
+	}
+	cfg.Network.GuardianEndpoint = "https://guardian.example"
+	if err := cfg.Validate(); err != nil {
+		t.Fatalf("an https guardian endpoint must pass: %v", err)
+	}
+	cfg.Network.GuardianEndpoint = ""
+	if err := cfg.Validate(); err != nil {
+		t.Fatalf("an empty guardian endpoint (the default) must pass: %v", err)
+	}
+}
+
 // The ports Mozilla does not connect to go through WARP by default, in a
 // file without the setting too.
 func TestWarpOtherPortsDefault(t *testing.T) {
