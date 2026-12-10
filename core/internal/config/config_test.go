@@ -719,6 +719,23 @@ func TestGuardianEndpointMustBeHTTPS(t *testing.T) {
 	}
 }
 
+// A listen address whose port is not a number in range is refused at
+// validation time, not discovered at bind time.
+func TestValidateListenRejectsBadPorts(t *testing.T) {
+	for _, listen := range []string{"127.0.0.1:notaport", "127.0.0.1:0", "127.0.0.1:70000", "127.0.0.1:"} {
+		cfg := Default()
+		cfg.Proxy.Listen = listen
+		if err := cfg.Validate(); err == nil {
+			t.Fatalf("listen %q must be refused", listen)
+		}
+	}
+	cfg := Default()
+	cfg.Proxy.Listen = "127.0.0.1:10810"
+	if err := cfg.Validate(); err != nil {
+		t.Fatalf("a numeric in-range port must pass: %v", err)
+	}
+}
+
 // The ports Mozilla does not connect to go through WARP by default, in a
 // file without the setting too.
 func TestWarpOtherPortsDefault(t *testing.T) {
