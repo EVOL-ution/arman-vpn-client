@@ -147,10 +147,12 @@ devices use. The core trusts Android's updatable root store and two
 bundled GlobalSign roots (`core/mobile/roots.go`), which Android 12's
 system store lacks. Every app on a phone can reach loopback, so the core's
 API answers only this app (the local token) and a browser the app signs in
-(About, Web dashboard). Android's backup keeps the accounts and the settings
-(`files/core`, so a new phone needs no new sign-in); the logs, the routing
-lists, the caches, and the per-run token are left out
-(`res/xml/backup_rules.xml`, `data_extraction_rules.xml`). Copying a data
+(About, Web dashboard). Android's backup deliberately leaves out the
+accounts (`files/core/accounts`, which holds the sign-in tokens and the key
+that decrypts stored passwords), `config.json`, the logs, the routing
+lists, the caches, and the per-run token
+(`res/xml/backup_rules.xml`, `data_extraction_rules.xml`): a new phone
+signs in again, or accounts move with the in-app backup file. Copying a data
 folder into the external files dir (`import/`) works in debug builds only.
 `MainActivity` removes the app's other cards from the recent apps when it
 starts: with the empty `taskAffinity`, a card left by Back stays beside a new
