@@ -62,6 +62,8 @@ go vet ./...
 
 Documentation-only changes need link/language/source checks; they do not require a live account or proxy process.
 
+Run the suite on a host whose loopback traffic is not filtered: many tests use real loopback sockets, and a filtering proxy (AdGuard for Windows), a system-wide TUN client, or endpoint security that inspects loopback HTTP/UDP makes dozens of tests fail with connection resets and timeouts that look like code defects (and move between packages between runs). CI runners are unfiltered; locally, pause such filters for the run.
+
 ## Windows development build
 
 Use a separate output name while developing so the supplied/running executable is not replaced. The executable's icon and version information come from `cmd/arman-vpn-core/rsrc_windows_*.syso`, which `go build` links in. They are build output, not in Git: `scripts/build-windows.ps1` makes them with the release version (`APP_VERSION=<version> go generate ./cmd/arman-vpn-core`, [tools/winres](../tools/winres/main.go)); a development build without them has no icon:
