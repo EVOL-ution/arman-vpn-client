@@ -18,6 +18,7 @@ import 'browser_signin.dart';
 import 'bypass_apps_page.dart';
 import 'connection_mode.dart';
 import 'format.dart';
+import 'motion.dart';
 import 'port_dialog.dart';
 import 'widgets.dart';
 
@@ -846,6 +847,7 @@ class _ModeSwitch extends StatelessWidget {
       child: AnimatedOpacity(
         opacity: onSelected == null ? 0.6 : 1,
         duration: const Duration(milliseconds: 150),
+        curve: ArmanMotion.easeOut,
         child: DecoratedBox(
           decoration: ShapeDecoration(
             color: p.card,
@@ -869,7 +871,7 @@ class _ModeSwitch extends StatelessWidget {
                         duration: still
                             ? Duration.zero
                             : const Duration(milliseconds: 240),
-                        curve: Curves.easeOutCubic,
+                        curve: ArmanMotion.easeOut,
                         child: FractionallySizedBox(
                           widthFactor: 1 / n,
                           heightFactor: 1,
@@ -902,9 +904,12 @@ class _ModeSwitch extends StatelessWidget {
                                         opacity: i == index || i + 1 == index
                                             ? 0
                                             : 1,
-                                        duration: still
-                                            ? Duration.zero
-                                            : const Duration(milliseconds: 180),
+                                        // Opacity fades stay (short) under
+                                        // reduced motion; movement does not.
+                                        duration: const Duration(
+                                          milliseconds: 200,
+                                        ),
+                                        curve: ArmanMotion.easeOut,
                                         child: Container(
                                           width: 1.2,
                                           height: 22,
@@ -1858,7 +1863,11 @@ class _Glow extends StatelessWidget {
   @override
   Widget build(BuildContext context) => IgnorePointer(
     child: AnimatedContainer(
-      duration: const Duration(milliseconds: 600),
+      duration: ArmanMotion.scaled(
+        context,
+        const Duration(milliseconds: 350),
+      ),
+      curve: ArmanMotion.easeInOut,
       width: size,
       height: size,
       decoration: BoxDecoration(
@@ -2124,47 +2133,54 @@ class _PowerOrb extends StatelessWidget {
             // so the ring keeps moving to show the wait is expected and
             // something is still happening.
             if (busy || connecting) _ConnectingRing(size: ring, color: accent),
-            AnimatedContainer(
-              duration: const Duration(milliseconds: 400),
-              width: disc,
-              height: disc,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: on
-                      ? [Color.lerp(accent, Colors.white, 0.28)!, accent]
-                      : p.discOff,
+            PressScale(
+              enabled: !busy,
+              child: AnimatedContainer(
+                duration: ArmanMotion.scaled(
+                  context,
+                  const Duration(milliseconds: 280),
                 ),
-                border: Border.all(
-                  color: on
-                      ? Colors.white.withValues(alpha: 0.4)
-                      : p.discOffEdge,
-                  width: 1.5,
-                ),
-                boxShadow: [
-                  BoxShadow(
-                    color: on
-                        ? accent.withValues(alpha: 0.5)
-                        : (p.dark ? Colors.black : const Color(0xFF2A3375))
-                              .withValues(alpha: p.dark ? 0.45 : 0.14),
-                    blurRadius: on ? 36 : 26,
-                    offset: const Offset(0, 10),
+                curve: ArmanMotion.easeInOut,
+                width: disc,
+                height: disc,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: on
+                        ? [Color.lerp(accent, Colors.white, 0.28)!, accent]
+                        : p.discOff,
                   ),
-                ],
-              ),
-              child: Material(
-                type: MaterialType.transparency,
-                shape: const CircleBorder(),
-                clipBehavior: Clip.antiAlias,
-                child: InkWell(
-                  autofocus: autofocus,
-                  onTap: busy ? null : onPressed,
-                  child: Icon(
-                    Icons.power_settings_new_rounded,
-                    size: 58 * scale,
-                    color: on ? Colors.white : (p.dark ? p.muted : p.idle),
+                  border: Border.all(
+                    color: on
+                        ? Colors.white.withValues(alpha: 0.4)
+                        : p.discOffEdge,
+                    width: 1.5,
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: on
+                          ? accent.withValues(alpha: 0.5)
+                          : (p.dark ? Colors.black : const Color(0xFF2A3375))
+                                .withValues(alpha: p.dark ? 0.45 : 0.14),
+                      blurRadius: on ? 36 : 26,
+                      offset: const Offset(0, 10),
+                    ),
+                  ],
+                ),
+                child: Material(
+                  type: MaterialType.transparency,
+                  shape: const CircleBorder(),
+                  clipBehavior: Clip.antiAlias,
+                  child: InkWell(
+                    autofocus: autofocus,
+                    onTap: busy ? null : onPressed,
+                    child: Icon(
+                      Icons.power_settings_new_rounded,
+                      size: 58 * scale,
+                      color: on ? Colors.white : (p.dark ? p.muted : p.idle),
+                    ),
                   ),
                 ),
               ),
@@ -2210,15 +2226,21 @@ class _ConnectingRingState extends State<_ConnectingRing>
   }
 
   @override
-  Widget build(BuildContext context) {
+  void didChangeDependencies() {
+    super.didChangeDependencies();
     // With the system's animations off, the ring is drawn once and stands
     // still: the state is still visible, nothing keeps waking the screen.
-    final still = MediaQuery.of(context).disableAnimations;
-    if (still && _turn.isAnimating) {
+    // (Toggle here, not in build: build can run without a dependency change.)
+    if (MediaQuery.disableAnimationsOf(context)) {
       _turn.stop();
-    } else if (!still && !_turn.isAnimating) {
+    } else if (!_turn.isAnimating) {
       _turn.repeat();
     }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final still = MediaQuery.of(context).disableAnimations;
     return RepaintBoundary(
       child: SizedBox.square(
         dimension: widget.size,
@@ -2564,7 +2586,9 @@ class _LanChipState extends State<_LanChip> {
       label: Text(l.lanAddress(ltr(address))),
       onPressed: () {
         Clipboard.setData(ClipboardData(text: address));
-        ScaffoldMessenger.of(context).showSnackBar(
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
           SnackBar(
             content: Text(l.copied(address)),
             behavior: SnackBarBehavior.floating,

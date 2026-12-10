@@ -7,6 +7,7 @@ import '../core/core_controller.dart';
 import '../core/models.dart';
 import '../l10n/app_localizations.dart';
 import 'format.dart';
+import 'motion.dart';
 import 'widgets.dart';
 
 /// The span the total covers.
@@ -539,7 +540,8 @@ class _DayRowState extends State<_DayRow> {
                   width: _arrowWidth,
                   child: AnimatedRotation(
                     turns: _open ? 0.5 : 0,
-                    duration: const Duration(milliseconds: 200),
+                    duration: const Duration(milliseconds: 180),
+                    curve: ArmanMotion.easeInOut,
                     child: Icon(
                       Icons.expand_more_rounded,
                       size: 20,
@@ -550,8 +552,8 @@ class _DayRowState extends State<_DayRow> {
               ],
             ),
             AnimatedSize(
-              duration: const Duration(milliseconds: 200),
-              curve: Curves.easeInOut,
+              duration: const Duration(milliseconds: 180),
+              curve: ArmanMotion.easeInOut,
               alignment: Alignment.topCenter,
               child: _open
                   ? Column(
