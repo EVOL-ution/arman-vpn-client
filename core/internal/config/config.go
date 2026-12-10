@@ -422,6 +422,8 @@ type DNS struct {
 	// IP[:port] (plain DNS). Empty uses the system resolver.
 	Servers []string `json:"servers"`
 	// FallbackToSystem uses the system resolver when every server fails.
+	// Off by default: the local resolver is what encrypted DNS keeps the
+	// core's own hostnames from learning.
 	FallbackToSystem bool `json:"fallback_to_system"`
 }
 
@@ -470,8 +472,7 @@ func Default() Config {
 			WarpEnabled:        true,
 		},
 		DNS: DNS{
-			Servers:          append([]string(nil), DefaultDNSServers...),
-			FallbackToSystem: true,
+			Servers: append([]string(nil), DefaultDNSServers...),
 		},
 		// Proxy only until the user chooses the system proxy; the choice is
 		// kept here.
