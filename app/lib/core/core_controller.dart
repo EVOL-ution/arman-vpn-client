@@ -230,7 +230,10 @@ class CoreController extends ChangeNotifier {
     required bool installing,
   }) async {
     if (tunService == null) {
-      return const TunServiceFailed('the TUN mode is not available here');
+      return const TunServiceFailed(
+        'the TUN mode is not available here',
+        code: 'unavailable-here',
+      );
     }
     if (installing) {
       installingTun = true;

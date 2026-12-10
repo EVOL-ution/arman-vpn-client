@@ -418,8 +418,11 @@ class _SettingsPageState extends State<SettingsPage> {
         showError(context, l.tunServiceRemoved);
       case TunServiceCancelled():
         break;
-      case TunServiceFailed(:final error):
-        showError(context, l.tunRemoveFailed(error));
+      case TunServiceFailed failure:
+        showError(
+          context,
+          tunServiceFailureText(l, failure, installing: false),
+        );
     }
   }
 
