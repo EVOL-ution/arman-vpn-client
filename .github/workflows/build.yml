@@ -654,7 +654,7 @@ jobs:
           ARMAN_VPN_SIGNING_KEY: ${{ secrets.FIREFOX_VPN_SIGNING_KEY }}
         run: |
           if [ -z "$ARMAN_VPN_SIGNING_KEY" ]; then
-            echo "::error::no release key (the secret ARMAN_VPN_SIGNING_KEY): the apps could not install this release"
+            echo "::error::no release key (the secret FIREFOX_VPN_SIGNING_KEY): the apps could not install this release"
             exit 1
           fi
           go run ./tools/sign ../release/SHA256SUMS.txt
