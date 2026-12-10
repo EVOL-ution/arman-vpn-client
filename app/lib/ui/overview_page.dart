@@ -803,7 +803,9 @@ class _ModeSwitch extends StatelessWidget {
     Widget option(_Mode m) {
       final chosen = m.value == selected;
       final color = chosen ? p.text : p.muted;
-      Widget child = InkWell(
+      Widget child = PressScale(
+        enabled: onSelected != null,
+        child: InkWell(
         customBorder: const StadiumBorder(),
         onTap: onSelected == null
             ? null
@@ -829,6 +831,7 @@ class _ModeSwitch extends StatelessWidget {
               ),
             ],
           ),
+        ),
         ),
       );
       if (m.tooltip.isNotEmpty) {
@@ -1902,7 +1905,9 @@ class _HomeCard extends StatelessWidget {
   final bool compact;
 
   @override
-  Widget build(BuildContext context) => DecoratedBox(
+  Widget build(BuildContext context) => PressScale(
+    enabled: onTap != null,
+    child: DecoratedBox(
     decoration: BoxDecoration(
       borderRadius: BorderRadius.circular(22),
       boxShadow: palette.dark
@@ -1931,6 +1936,7 @@ class _HomeCard extends StatelessWidget {
           child: child,
         ),
       ),
+    ),
     ),
   );
 }
@@ -2626,8 +2632,13 @@ class _NoticesState extends State<_Notices> {
             (n.kind == 'port' || n.kind == 'command'))
           n,
     ];
-    if (shown.isEmpty) return const SizedBox.shrink();
-    return Column(
+    return AnimatedSize(
+      duration: const Duration(milliseconds: 180),
+      curve: ArmanMotion.easeOut,
+      alignment: Alignment.topCenter,
+      child: shown.isEmpty
+          ? const SizedBox(width: double.infinity)
+          : Column(
       children: [
         for (final n in shown)
           Padding(
@@ -2689,7 +2700,8 @@ class _NoticesState extends State<_Notices> {
               ),
             ),
           ),
-      ],
+          ],
+        ),
     );
   }
 }

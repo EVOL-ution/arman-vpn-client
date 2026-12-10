@@ -264,7 +264,20 @@ class _SignInDialogState extends State<_SignInDialog> {
           duration: const Duration(milliseconds: 180),
           curve: ArmanMotion.easeInOut,
           alignment: Alignment.topCenter,
-          child: s == null ? _credentials() : _progress(s),
+          child: AnimatedSwitcher(
+            duration: const Duration(milliseconds: 160),
+            switchInCurve: ArmanMotion.easeOut,
+            switchOutCurve: ArmanMotion.easeOut,
+            child: s == null
+                ? KeyedSubtree(
+                    key: const ValueKey('credentials'),
+                    child: _credentials(),
+                  )
+                : KeyedSubtree(
+                    key: const ValueKey('progress'),
+                    child: _progress(s),
+                  ),
+          ),
         ),
       ),
       actions: [

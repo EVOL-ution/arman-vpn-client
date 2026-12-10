@@ -811,11 +811,12 @@ class _ChoiceRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    return Material(
-      color: selected
-          ? scheme.primary.withValues(alpha: 0.08)
-          : Colors.transparent,
-      child: InkWell(
+    return PressScale(
+      child: Material(
+        color: selected
+            ? scheme.primary.withValues(alpha: 0.08)
+            : Colors.transparent,
+        child: InkWell(
         onTap: onTap,
         child: Padding(
           padding: const EdgeInsetsDirectional.fromSTEB(14, 12, 12, 12),
@@ -869,6 +870,7 @@ class _ChoiceRow extends StatelessWidget {
             ],
           ),
         ),
+      ),
       ),
     );
   }
