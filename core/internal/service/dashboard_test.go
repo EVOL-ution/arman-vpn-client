@@ -240,6 +240,54 @@ func TestDashboardLoginProtectsAPI(t *testing.T) {
 	}
 }
 
+// Signing out rotates the session key, so the signed-out cookie stays
+// revoked in a fresh server over the same data (a restart), not just
+// in this run's denylist. A fresh login still works afterwards.
+func TestDashboardLogoutRevokesAcrossRestart(t *testing.T) {
+	d := newTestDaemon(t)
+	cfg := d.config()
+	cfg.Dashboard.Username = "admin"
+	password := "correct horse"
+	if _, err := d.updateSettings(cfg, &password); err != nil {
+		t.Fatal(err)
+	}
+	c := newDashboardClient(t, d)
+	rec := c.do(http.MethodPost, "/api/session", map[string]string{"username": "admin", "password": password})
+	if rec.Code != http.StatusOK {
+		t.Fatalf("expected the login to succeed, got %d %s", rec.Code, rec.Body)
+	}
+	for _, cookie := range rec.Result().Cookies() {
+		if cookie.Name == sessionCookieName {
+			c.cookie = cookie
+		}
+	}
+	if c.cookie == nil {
+		t.Fatal("the login set no session cookie")
+	}
+	if rec := c.do(http.MethodGet, "/api/status", nil); rec.Code != http.StatusOK {
+		t.Fatalf("expected the session to authorize, got %d", rec.Code)
+	}
+	oldCookie := c.cookie
+
+	if rec := c.do(http.MethodDelete, "/api/session", nil); rec.Code != http.StatusOK {
+		t.Fatalf("expected the logout to succeed, got %d", rec.Code)
+	}
+
+	// A fresh server (restart) with an empty denylist must still refuse
+	// the signed-out cookie.
+	restarted := newDashboardClient(t, d)
+	restarted.cookie = oldCookie
+	if rec := restarted.do(http.MethodGet, "/api/status", nil); rec.Code != http.StatusUnauthorized {
+		t.Fatalf("expected the signed-out cookie to stay revoked after a restart, got %d", rec.Code)
+	}
+
+	// Signing in again mints a cookie the rotated key accepts.
+	rec = restarted.do(http.MethodPost, "/api/session", map[string]string{"username": "admin", "password": password})
+	if rec.Code != http.StatusOK {
+		t.Fatalf("expected a fresh login after logout, got %d %s", rec.Code, rec.Body)
+	}
+}
+
 func TestDashboardSettingsValidateAndApply(t *testing.T) {
 	d := newTestDaemon(t)
 	c := newDashboardClient(t, d)

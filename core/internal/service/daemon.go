@@ -129,8 +129,10 @@ type Daemon struct {
 	// warpProvision registers WARP's identity ahead of time
 	// (warp_provision.go).
 	warpProvision warpProvision
-	// sessionKey signs the dashboard's session cookies.
-	sessionKey []byte
+	// sessionKey signs the dashboard's session cookies; sessionKeyMu
+	// guards its replacement (logout rotation).
+	sessionKey   []byte
+	sessionKeyMu sync.Mutex
 	// autoTesting is set while an automatic connection test runs.
 	autoTesting atomic.Bool
 	// tokenOnly makes the API answer only the local token or a signed-in

@@ -991,7 +991,9 @@ func validateListen(field, addr string) error {
 	if port == "" || (host != "" && net.ParseIP(host) == nil && host != "localhost") {
 		return fmt.Errorf("%s %q must be an IP address and port", field, addr)
 	}
-	if n, err := strconv.ParseUint(port, 10, 32); err != nil || n == 0 || n > 65535 {
+	// A numeric port in range; 0 is allowed (an ephemeral listen port,
+	// as embedders and tests use), unlike a dial target.
+	if n, err := strconv.ParseUint(port, 10, 32); err != nil || n > 65535 {
 		return fmt.Errorf("%s %q must be an IP address and port", field, addr)
 	}
 	return nil
